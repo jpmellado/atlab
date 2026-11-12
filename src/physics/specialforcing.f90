@@ -7,6 +7,7 @@ module SpecialForcing
     use TLab_Memory, only: TLab_Allocate_Real
     use TLab_Grid, only: x, y, z
     use Tlab_Background, only: qbg, sbg
+    use TLab_Arrays, only: wrk1d
     use Profiles, only: Profiles_Calculate
     implicit none
     private
@@ -244,7 +245,8 @@ contains
         real(wp), intent(inout) :: tmp(nx, ny, nz)
 
         ! -----------------------------------------------------------------------
-        integer(wi) iwave, i, k
+        integer(wi) :: iwave, i, j, k
+        real(wp) :: acc, bg
 
         !########################################################################
         select case (locProps%type)
@@ -264,28 +266,49 @@ contains
         case (TYPE_SINUSOIDAL_NOSLIP)
 
         case (TYPE_WAVEMAKER)
+#define wave_sum(i) wrk1d(i,1)
             do k = 1, nz
                 do i = 1, nx
+                    acc = 0.0_wp
                     do iwave = 1, nwaves
-                        tmp(i, 1:ny, k) = amplitude(iq, iwave)
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                        acc = acc & ! Accumulate the waves
+                            + amplitude(iq, iwave) &
+                            * sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                    end do
+                    wave_sum(i) = acc
+                end do
+                ! Write the wave signal plus background to the reference field in tmp
+                bg = Profiles_Calculate(qbg(iq), z%nodes(k))
+                do j = 1, ny
+                    do i = 1, nx
+                        tmp(i,j,k) = wave_sum(i) + bg
                     end do
                 end do
-                tmp(1:nx, 1:ny, k) = Profiles_Calculate(qbg(iq), z%nodes(k)) + tmp(1:nx, 1:ny, k)
             end do
             tmp = (tmp - q)*tmp_envelope*locProps%parameters(1)
             tmp = tmp*ft(time)
 
         case (TYPE_WAVEMAKERTANH)
+#define wave_sum(i) wrk1d(i,1)
             do k = 1, nz
+                ! Compute the accumulated wave signal
                 do i = 1, nx
+                    acc = 0.0_wp
                     do iwave = 1, nwaves
-                        tmp(i, 1:ny, k) = fz(z%nodes(k), envelope(3), envelope(4)) ! Relaxing signal to the background near the boundary
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*amplitude(iq, iwave)
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                        acc = acc & ! Accumulate the waves
+                            + fz(z%nodes(k), envelope(3), envelope(4)) & ! Relaxing signal to the background near the boundary
+                            * amplitude(iq, iwave) &
+                            * sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                    end do
+                    wave_sum(i) = acc
+                end do
+                ! Write the wave signal plus background to the reference field in tmp
+                bg = Profiles_Calculate(qbg(iq), z%nodes(k))
+                do j = 1, ny
+                    do i = 1, nx
+                        tmp(i,j,k) = wave_sum(i) + bg
                     end do
                 end do
-                tmp(1:nx, 1:ny, k) = Profiles_Calculate(qbg(iq), z%nodes(k)) + tmp(1:nx, 1:ny, k)
             end do
             tmp = (tmp - q)*tmp_envelope*locProps%parameters(1)
             tmp = tmp*ft(time)

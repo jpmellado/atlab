@@ -81,11 +81,11 @@ program IniFlow
     ! Fluctuation
     select case (flag_u)
     case (PERT_DISCRETE)
-        call Iniflow_U_Discrete(txc(1, 1), txc(1, 2), txc(1, 3))
+        call Iniflow_U_Discrete(txc(:, 1), txc(:, 2), txc(:, 3))
         q(1:isize_field, 1:3) = q(1:isize_field, 1:3) + txc(1:isize_field, 1:3)
 
     case (PERT_BROADBAND, PERT_BROADBAND_POTENTIAL, PERT_BROADBAND_VORTICITY)
-        call Iniflow_U_Broadband(txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6), txc(1, 7), txc(1, 8))
+        call Iniflow_U_Broadband(txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6), txc(:, 7), txc(:, 8))
         q(1:isize_field, 1:3) = q(1:isize_field, 1:3) + txc(1:isize_field, 1:3)
 
     end select

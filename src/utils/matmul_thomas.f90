@@ -86,7 +86,7 @@ contains
         end do
 
         ! -------------------------------------------------------------------
-        call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+        call MatMul_X_UpperBoundary(rhs_t, u, f)
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
         do ir = nx_t - 1, 0, -1
             do ic = 1, ndl
@@ -143,10 +143,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -202,11 +202,11 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
             nx_thomas = nx
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
         ! skip last row if bcs are given
@@ -264,10 +264,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -328,10 +328,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -391,10 +391,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -453,10 +453,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -519,10 +519,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -585,10 +585,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -649,10 +649,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -716,10 +716,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -801,10 +801,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Add second array
@@ -900,10 +900,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Add second array
@@ -980,10 +980,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -1046,10 +1046,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -1114,10 +1114,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -1182,10 +1182,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -1252,10 +1252,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Thomas step: nx_t is typically small, no need to interlace it with matmul loop
@@ -1340,10 +1340,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Add second array
@@ -1442,10 +1442,10 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
             nx_thomas = nx - 1
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
             nx_thomas = nx
         end if
         ! Add second array

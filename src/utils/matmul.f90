@@ -66,9 +66,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -111,9 +111,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -154,9 +154,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -200,9 +200,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -288,9 +288,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -334,9 +334,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -383,9 +383,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -451,9 +451,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
         ! Add second array
         do ir = nx - nx_t + 1, nx - 1
@@ -512,9 +512,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -564,9 +564,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
 
         return
@@ -635,9 +635,9 @@ contains
 
         ! -------------------------------------------------------------------
         if (present(bcs_t)) then
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx), bcs_t)
+            call MatMul_X_UpperBoundary(rhs_t, u, f, bcs_t)
         else
-            call MatMul_X_UpperBoundary(rhs_t, u(:, nx - nx_t + 1:nx), f(:, nx - nx_t + 1:nx))
+            call MatMul_X_UpperBoundary(rhs_t, u, f)
         end if
         ! Add second array
         do ir = nx - nx_t + 1, nx - 1
@@ -664,15 +664,15 @@ contains
         real(wp), intent(inout), optional :: bcs(size(u, 1))
 
         integer(wi) ir
-        integer nx, ndr, idr, ic
+        integer nxr, ndr, idr, ic
 
         ! ###################################################################
-        nx = size(rhs, 1)           ! size of system
+        nxr = size(rhs, 1)          ! size of system
         ndr = size(rhs, 2)          ! # of diagonals
         idr = ndr/2 + 1             ! index of center diagonal
 
         if (present(bcs)) then
-            do ir = 2, min(idr, nx)
+            do ir = 2, min(idr, nxr)
                 f(:, ir) = rhs(ir, idr - ir + 1)*bcs(:)
                 do ic = 2, ndr/2 + ir
                     f(:, ir) = f(:, ir) + &
@@ -691,7 +691,7 @@ contains
                      rhs(ir, 1)*u(:, ic)
 
         else
-            do ir = 1, min(idr, nx)
+            do ir = 1, min(idr, nxr)
                 f(:, ir) = rhs(ir, idr - ir + 1)*u(:, 1)
                 do ic = 2, ndr/2 + ir
                     f(:, ir) = f(:, ir) + &
@@ -705,7 +705,7 @@ contains
 
         end if
 
-        do ir = min(idr, nx) + 1, nx
+        do ir = min(idr, nxr) + 1, nxr
             f(:, ir) = rhs(ir, idr)*u(:, ir)
             do ic = 1, ndr/2
                 f(:, ir) = f(:, ir) + &
@@ -726,53 +726,55 @@ contains
         real(wp), intent(inout), optional :: bcs(size(u, 1))
 
         integer(wi) ir
-        integer nx, ndr, idr, ic
+        integer nx, nxr, ndr, idr, ic
 
         ! ###################################################################
-        nx = size(rhs, 1)           ! size of system
+        nxr = size(rhs, 1)          ! size of system
         ndr = size(rhs, 2)          ! # of diagonals
         idr = ndr/2 + 1             ! index of center diagonal
 
-        do ir = nx - 1, min(idr, nx), -1
-            f(:, nx - ir) = rhs(nx - ir, idr)*u(:, nx - ir)
+        nx = size(u, 2)
+
+        do ir = nxr - 1, min(idr, nxr), -1
+            f(:, nx - ir) = rhs(nxr - ir, idr)*u(:, nx - ir)
             do ic = 1, ndr/2
                 f(:, nx - ir) = f(:, nx - ir) + &
-                                rhs(nx - ir, idr - ic)*u(:, nx - ir - ic) + &
-                                rhs(nx - ir, idr + ic)*u(:, nx - ir + ic)
+                                rhs(nxr - ir, idr - ic)*u(:, nx - ir - ic) + &
+                                rhs(nxr - ir, idr + ic)*u(:, nx - ir + ic)
             end do
         end do
 
         if (present(bcs)) then
-            do ir = min(idr, nx) - 1, 1, -1
-                f(:, nx - ir) = rhs(nx - ir, idr + ir)*bcs(:)
+            do ir = min(idr, nxr) - 1, 1, -1
+                f(:, nx - ir) = rhs(nxr - ir, idr + ir)*bcs(:)
                 do ic = 1, ndr/2 + ir
                     f(:, nx - ir) = f(:, nx - ir) + &
-                                    rhs(nx - ir, idr + ir - ic)*u(:, nx - ic)
+                                    rhs(nxr - ir, idr + ir - ic)*u(:, nx - ic)
                 end do
             end do
             ir = 0
-            bcs(:) = rhs(nx - ir, idr + ir)*bcs(:)
+            bcs(:) = rhs(nxr - ir, idr + ir)*bcs(:)
             do ic = 1, ndr/2 + ir
                 bcs(:) = bcs(:) + &
-                         rhs(nx - ir, idr + ir - ic)*u(:, nx - ic)
+                         rhs(nxr - ir, idr + ir - ic)*u(:, nx - ic)
             end do
-            ! rhs(nx,ndr) used for longer stencil at the boundary
+            ! rhs(nxr,ndr) used for longer stencil at the boundary
             ic = ndr/2 + ir + 1
             bcs(:) = bcs(:) + &
-                     rhs(nx, ndr)*u(:, nx - ic)
+                     rhs(nxr, ndr)*u(:, nx - ic)
 
         else
-            do ir = min(idr, nx) - 1, 0, -1
-                f(:, nx - ir) = rhs(nx - ir, idr + ir)*u(:, nx)
+            do ir = min(idr, nxr) - 1, 0, -1
+                f(:, nx - ir) = rhs(nxr - ir, idr + ir)*u(:, nx)
                 do ic = 1, ndr/2 + ir
                     f(:, nx - ir) = f(:, nx - ir) + &
-                                    rhs(nx - ir, idr + ir - ic)*u(:, nx - ic)
+                                    rhs(nxr - ir, idr + ir - ic)*u(:, nx - ic)
                 end do
             end do
-            ! rhs(nx,ndr) used for longer stencil at the boundary
+            ! rhs(nxr,ndr) used for longer stencil at the boundary
             ir = 0; ic = ndr/2 + ir + 1
             f(:, nx - ir) = f(:, nx - ir) + &
-                            rhs(nx, ndr)*u(:, nx - ic)
+                            rhs(nxr, ndr)*u(:, nx - ic)
 
         end if
 

@@ -250,9 +250,9 @@ program PDFS
             fname = 'pdfInv'
             ! write (fname, *) itime; fname = 'pdfInv'//trim(adjustl(fname))
 
-            call FI_INVARIANT_R(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
-            call FI_INVARIANT_Q(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5))
-            call FI_INVARIANT_P(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 3), txc(1, 4))
+            call FI_INVARIANT_R(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
+            call FI_INVARIANT_Q(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5))
+            call FI_INVARIANT_P(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 3), txc(:, 4))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 3); vars(ifield)%tag = 'InvP'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 2); vars(ifield)%tag = 'InvQ'
@@ -266,14 +266,14 @@ program PDFS
             ! end if
 
             write (fname, *) itime; fname = 'pdf.'//trim(adjustl(fname))//'.RQ'
-            call PDF2V(fname, imax, jmax*opt_block, kmax_aux, opt_bins, z_aux, txc(1, 1), txc(1, 2), pdf)
+            call PDF2V(fname, imax, jmax*opt_block, kmax_aux, opt_bins, z_aux, txc(:, 1), txc(:, 2), pdf)
 
         case ('Eigenvalues of rate-of-strain tensor')
             fname = 'pdfEig'
             ! write (fname, *) itime; fname = 'pdfEig'//trim(adjustl(fname))
 
-            call FI_STRAIN_TENSOR(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
-            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(1, 1), txc(1, 7)) ! txc7-txc9
+            call FI_STRAIN_TENSOR(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
+            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(:, 1), txc(:, 7)) ! txc7-txc9
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 7); vars(ifield)%tag = 'Lambda1'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 8); vars(ifield)%tag = 'Lambda2'
@@ -283,11 +283,11 @@ program PDFS
             fname = 'pdfCos'
             ! write (fname, *) itime; fname = 'pdfCos'//trim(adjustl(fname))
 
-            call FI_STRAIN_TENSOR(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
-            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(1, 1), txc(1, 7)) ! txc7-txc9
-            call TENSOR_EIGENFRAME(imax, jmax, kmax, txc(1, 1), txc(1, 7)) ! txc1-txc6
+            call FI_STRAIN_TENSOR(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
+            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(:, 1), txc(:, 7)) ! txc7-txc9
+            call TENSOR_EIGENFRAME(imax, jmax, kmax, txc(:, 1), txc(:, 7)) ! txc1-txc6
 
-            call FI_CURL(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 7), txc(1, 8), txc(1, 9), txc(1, 10))
+            call FI_CURL(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 7), txc(:, 8), txc(:, 9), txc(:, 10))
             q(:, 1) = txc(1:isize_field, 7)
             q(:, 2) = txc(1:isize_field, 8)
             q(:, 3) = txc(1:isize_field, 9)
@@ -306,9 +306,9 @@ program PDFS
             fname = 'pdfUDer'
             ! write (fname, *) itime; fname = 'pdfUDer'//trim(adjustl(fname))
 
-            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(1, 1), txc(1, 1))
-            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(1, 2), txc(1, 2))
-            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, q(1, 3), txc(1, 3))
+            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(:, 1), txc(:, 1))
+            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(:, 2), txc(:, 2))
+            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, q(:, 3), txc(:, 3))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 1); vars(ifield)%tag = 'Sxx'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 2); vars(ifield)%tag = 'Syy'
@@ -361,8 +361,8 @@ program PDFS
             write (fname, *) itime; fname = 'pdf.'//trim(adjustl(fname))
             ! call TLab_Log('Computing enstrophy-strain pdf...')
 
-            call FI_VORTICITY(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3))
-            call FI_STRAIN(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 2), txc(1, 3), txc(1, 4))
+            call FI_VORTICITY(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3))
+            call FI_STRAIN(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 2), txc(:, 3), txc(:, 4))
             txc(1:isize_field, 2) = 2.0_wp*txc(1:isize_field, 2)
 
             ! if (kmax_aux*opt_block /= z%size .and. reduce_data) then ! I already need it here
@@ -373,12 +373,12 @@ program PDFS
             ! end if
 
             write (fname, *) itime; fname = 'pdf.'//trim(adjustl(fname))//'.WS'
-            call PDF2V(fname, imax, jmax*opt_block, kmax_aux, opt_bins, z_aux, txc(1, 1), txc(1, 2), pdf)
+            call PDF2V(fname, imax, jmax*opt_block, kmax_aux, opt_bins, z_aux, txc(:, 1), txc(:, 2), pdf)
 
         case ('Joint scalar and scalar gradient')
             write (fname, *) itime; fname = 'pdfSGi'//trim(adjustl(fname))
 
-            call FI_GRAD_MAGNITUDE(imax, jmax, kmax, s, txc(1, 1), txc(1, 2))
+            call FI_GRAD_MAGNITUDE(imax, jmax, kmax, s, txc(:, 1), txc(:, 2))
             txc(1:isize_field, 2) = log(txc(1:isize_field, 1))
 
             ifield = ifield + 1; vars(1)%field => s(:, 1); vars(ifield)%tag = 's'; ibc(ifield) = 1
@@ -393,15 +393,15 @@ program PDFS
             ! end if
 
             write (fname, *) itime; fname = 'pdf'//trim(adjustl(fname))//'.SLnG'
-            call PDF2V(fname, imax, jmax*opt_block, kmax_aux, opt_bins, s(1, 1), txc(1, 2), z_aux, pdf)
+            call PDF2V(fname, imax, jmax*opt_block, kmax_aux, opt_bins, s(:, 1), txc(:, 2), z_aux, pdf)
 
             ! write (fname, *) itime; fname = 'cavgGiGi'//trim(adjustl(fname))
             ! call CAVG1V_N(fname, rtime, imax*opt_block, kmax_aux, kmax, &
-            !               1, opt_bins(1), ibc, vmin, vmax, vars, gate_level, gate, txc(1, 1), z_aux, pdf)
+            !               1, opt_bins(1), ibc, vmin, vmax, vars, gate_level, gate, txc(:, 1), z_aux, pdf)
 
             ! write (fname, *) itime; fname = 'cavgLnGiGi'//trim(adjustl(fname))
             ! call CAVG1V_N(fname, rtime, imax*opt_block, kmax_aux, kmax, &
-            !               1, opt_bins(1), ibc, vmin, vmax, vars, gate_level, gate, txc(1, 2), z_aux, pdf)
+            !               1, opt_bins(1), ibc, vmin, vmax, vars, gate_level, gate, txc(:, 2), z_aux, pdf)
 
         end select
 

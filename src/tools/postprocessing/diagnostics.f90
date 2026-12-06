@@ -368,30 +368,30 @@ contains
             end select
             s(1:isize_field, 1) = wrk3d(1:isize_field)
 
-            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, s, txc(1, 4))
+            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, s, txc(:, 4))
             txc(:, 4) = -txc(:, 4)
             txc(:, 5) = 0.0_wp
-            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, s, txc(1, 6))
+            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, s, txc(:, 6))
 
         else
-            call FI_VORTICITY_BAROCLINIC(imax, jmax, kmax, rho, p, txc(1, 4), txc(1, 3), txc(1, 7))
+            call FI_VORTICITY_BAROCLINIC(imax, jmax, kmax, rho, p, txc(:, 4), txc(:, 3), txc(:, 7))
         end if
         ! result vector in txc1, txc2, txc3
-        call FI_CURL(imax, jmax, kmax, u, v, w, txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 7))
+        call FI_CURL(imax, jmax, kmax, u, v, w, txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 7))
         ! scalar product, store in txc8
         txc(1:isize_field, 8) = txc(1:isize_field, 1)*txc(1:isize_field, 4) &
                                 + txc(1:isize_field, 2)*txc(1:isize_field, 5) + txc(1:isize_field, 3)*txc(1:isize_field, 6)
 
-        call FI_VORTICITY_PRODUCTION(imax, jmax, kmax, u, v, w, txc(1, 1), &
-                                     txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
+        call FI_VORTICITY_PRODUCTION(imax, jmax, kmax, u, v, w, txc(:, 1), &
+                                     txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
 
-        call FI_VORTICITY_DIFFUSION(imax, jmax, kmax, u, v, w, txc(1, 2), &
-                                    txc(1, 3), txc(1, 4), txc(1, 5))
+        call FI_VORTICITY_DIFFUSION(imax, jmax, kmax, u, v, w, txc(:, 2), &
+                                    txc(:, 3), txc(:, 4), txc(:, 5))
         txc(1:isize_field, 2) = visc*txc(1:isize_field, 2)
 
-        call FI_VORTICITY(imax, jmax, kmax, u, v, w, txc(1, 3), txc(1, 4), txc(1, 5))
+        call FI_VORTICITY(imax, jmax, kmax, u, v, w, txc(:, 3), txc(:, 4), txc(:, 5))
 
-        call FI_INVARIANT_P(imax, jmax, kmax, u, v, w, txc(1, 4), txc(1, 5))
+        call FI_INVARIANT_P(imax, jmax, kmax, u, v, w, txc(:, 4), txc(:, 5))
 
         txc(1:isize_field, 5) = txc(1:isize_field, 4)*txc(1:isize_field, 3) ! -w^2 div(u)
         txc(1:isize_field, 4) = txc(1:isize_field, 1)/txc(1:isize_field, 3) ! production rate
@@ -462,17 +462,17 @@ contains
         ifield = ifield + 1; vars(ifield)%field => tmp2; vars(ifield)%tag = 'LogPotentialEnstrophy'
 
         ! To be checked
-        ! call FI_CURL(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4))
+        ! call FI_CURL(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4))
         ! txc(1:isize_field, 6) = txc(1:isize_field, 1)*txc(1:isize_field, 1) &
         !                         + txc(1:isize_field, 2)*txc(1:isize_field, 2) &
         !                         + txc(1:isize_field, 3)*txc(1:isize_field, 3) ! Enstrophy
-        ! call OPR_Partial_X(OPR_P1, imax, jmax, kmax, s(1, 1), txc(1, 4))
+        ! call OPR_Partial_X(OPR_P1, imax, jmax, kmax, s(1, 1), txc(:, 4))
         ! txc(1:isize_field, 1) = txc(1:isize_field, 1)*txc(1:isize_field, 4)
         ! txc(1:isize_field, 5) = txc(1:isize_field, 4)*txc(1:isize_field, 4) ! norm grad b
-        ! call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, s(1, 1), txc(1, 4))
+        ! call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, s(1, 1), txc(:, 4))
         ! txc(1:isize_field, 1) = txc(1:isize_field, 1) + txc(1:isize_field, 2)*txc(1:isize_field, 4)
         ! txc(1:isize_field, 5) = txc(1:isize_field, 5) + txc(1:isize_field, 4)*txc(1:isize_field, 4) ! norm grad b
-        ! call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, s(1, 1), txc(1, 4))
+        ! call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, s(1, 1), txc(:, 4))
         ! txc(1:isize_field, 1) = txc(1:isize_field, 1) + txc(1:isize_field, 3)*txc(1:isize_field, 4)
         ! txc(1:isize_field, 5) = txc(1:isize_field, 5) + txc(1:isize_field, 4)*txc(1:isize_field, 4) ! norm grad b
 

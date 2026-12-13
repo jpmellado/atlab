@@ -3,7 +3,7 @@ program vThomas3_Parallel
     use Thomas
     use Thomas_Circulant
     use Thomas_Parallel
-    use TLab_Arrays, only: wrk2d
+    ! use TLab_Arrays, only: wrk2d
 #ifdef USE_MPI
     use mpi_f08
     use TLabMPI_Grid, only: mpiGrid, yMpi, xMpi
@@ -39,7 +39,8 @@ program vThomas3_Parallel
     target u_loc
 
     integer(wi) k, kk, np
-
+    real(wp), allocatable :: wrk2d(:, :)
+    
     ! ###################################################################
 #ifdef USE_MPI
     call MPI_INIT(ierr)

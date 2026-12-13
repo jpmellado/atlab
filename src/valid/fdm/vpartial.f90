@@ -100,16 +100,16 @@ program VPARTIAL
         do i = 1, kmax
             x%nodes(i) = real(i - 1, wp)/real(kmax - 1, wp)*x%scale
         end do
-        open (21, file='z.dat')
-        do i = 1, kmax
-            read (21, *) x%nodes(i)
-        end do
-        x%scale = x%nodes(kmax)
-        ! wrk1d(1:kmax, 1) = x%nodes(1:kmax)  ! reverse
+        ! open (21, file='z.dat')
         ! do i = 1, kmax
-        !     x%nodes(i) = x%nodes(kmax) - wrk1d(kmax - i + 1, 1)
+        !     read (21, *) x%nodes(i)
         ! end do
-        close (21)
+        ! x%scale = x%nodes(kmax)
+        ! ! wrk1d(1:kmax, 1) = x%nodes(1:kmax)  ! reverse
+        ! ! do i = 1, kmax
+        ! !     x%nodes(i) = x%nodes(kmax) - wrk1d(kmax - i + 1, 1)
+        ! ! end do
+        ! close (21)
     end if
 
     ! defaults
@@ -283,9 +283,9 @@ program VPARTIAL
                 ! truncated version
                 select type (fdm_der1)
                 type is (der1_biased_extended)
-                    call FDM_Der1_NeumannMin_Initialize(fdm_der1, c_b(:), wrk1d(1, 3), wrk1d(1, 4), nmax)
+                    call FDM_Der1_NeumannMin_Initialize(fdm_der1, c_b(:), wrk1d(:, 3), wrk1d(:, 4), nmax)
                     ! print *, nmax
-                    call FDM_Der1_NeumannMax_Initialize(fdm_der1, c_t(:), wrk1d(1, 3), wrk1d(1, 4), nmax)
+                    call FDM_Der1_NeumannMax_Initialize(fdm_der1, c_t(:), wrk1d(:, 3), wrk1d(:, 4), nmax)
                     ! print *, nmax
                 end select
 
@@ -309,8 +309,8 @@ program VPARTIAL
                 ! ! full version
                 ! select type (fdm_der1)
                 ! type is (der1_biased_extended)
-                ! ! call FDM_Der1_Neumann_Initialize(bcs_cases(ib), g%der1, c_b(:), c_t(:), wrk1d(1, 3), wrk1d(1, 4))
-                ! call FDM_Der1_Neumann_Initialize(bcs_cases(ib), fdm_der1, c_b(:), c_t(:), wrk1d(1, 3), wrk1d(1, 4))
+                ! ! call FDM_Der1_Neumann_Initialize(bcs_cases(ib), g%der1, c_b(:), c_t(:), wrk1d(:, 3), wrk1d(:, 4))
+                ! call FDM_Der1_Neumann_Initialize(bcs_cases(ib), fdm_der1, c_b(:), c_t(:), wrk1d(:, 3), wrk1d(:, 4))
                 ! end select
 
                 ! nmin = 1; nmax = x%size

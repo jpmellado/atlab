@@ -5,7 +5,7 @@ endif()
 
 set(USER_Fortran_FLAGS "-cpp -ffree-form -ffree-line-length-none -fconvert=little-endian -fno-automatic -fallow-argument-mismatch")
 set(USER_Fortran_FLAGS_RELEASE "-O3 -ffpe-summary=none -ffast-math -mtune=native -march=native")
-set(USER_Fortran_FLAGS_DEBUG "-O0 -ggdb -Wall -fbacktrace -ffpe-trap=invalid,zero,overflow") # ,underflow,precision,denormal")
+set(USER_Fortran_FLAGS_DEBUG "-O0 -fcheck=bounds -ggdb -Wall -fbacktrace -ffpe-trap=invalid,zero,overflow") # ,underflow,precision,denormal")
 
 set(CMAKE_Fortran_COMPILER gfortran)
 

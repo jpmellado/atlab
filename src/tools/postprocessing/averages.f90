@@ -207,8 +207,8 @@ program AVERAGES
             if (scal_on) then
                 do is = 1, inb_scal_array          ! All, prognostic and diagnostic fields in array s
                     txc(1:isize_field, 7) = txc(1:isize_field, 1) ! Pass the pressure in tmp7
-                    call AVG_SCAL_XZ(is, q, s, s(1, is), &
-                                     txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6), txc(1, 7), &
+                    call AVG_SCAL_XZ(is, q, s, s(:, is), &
+                                     txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6), txc(:, 7), &
                                      mean)
                 end do
 
@@ -216,7 +216,7 @@ program AVERAGES
 
             if (flow_on) then
                 call AVG_FLOW_XZ(q, s, &
-                                 txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6), txc(1, 7), &
+                                 txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6), txc(:, 7), &
                                  mean)
             end if
 
@@ -305,9 +305,9 @@ program AVERAGES
             fname = 'avgInv'
             ! write (fname, *) itime; fname = 'avgInv'//trim(adjustl(fname))
 
-            call FI_INVARIANT_R(imax, jmax, kmax, u, v, w, txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
-            call FI_INVARIANT_Q(imax, jmax, kmax, u, v, w, txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5))
-            call FI_INVARIANT_P(imax, jmax, kmax, u, v, w, txc(1, 3), txc(1, 4))
+            call FI_INVARIANT_R(imax, jmax, kmax, u, v, w, txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
+            call FI_INVARIANT_Q(imax, jmax, kmax, u, v, w, txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5))
+            call FI_INVARIANT_P(imax, jmax, kmax, u, v, w, txc(:, 3), txc(:, 4))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 3); vars(ifield)%tag = 'InvariantP'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 2); vars(ifield)%tag = 'InvariantQ'
@@ -317,8 +317,8 @@ program AVERAGES
             fname = 'avgEig'
             ! write (fname, *) itime; fname = 'avgEig'//trim(adjustl(fname))
 
-            call FI_STRAIN_TENSOR(imax, jmax, kmax, u, v, w, txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
-            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(1, 1), txc(1, 7)) ! txc7-txc9
+            call FI_STRAIN_TENSOR(imax, jmax, kmax, u, v, w, txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
+            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(:, 1), txc(:, 7)) ! txc7-txc9
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 7); vars(ifield)%tag = 'Lambda1'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 8); vars(ifield)%tag = 'Lambda2'
@@ -328,11 +328,11 @@ program AVERAGES
             fname = 'avgCos'
             ! write (fname, *) itime; fname = 'avgCos'//trim(adjustl(fname))
 
-            call FI_STRAIN_TENSOR(imax, jmax, kmax, u, v, w, txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
-            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(1, 1), txc(1, 7))  ! txc7-txc9
-            call TENSOR_EIGENFRAME(imax, jmax, kmax, txc(1, 1), txc(1, 7))   ! txc1-txc6
+            call FI_STRAIN_TENSOR(imax, jmax, kmax, u, v, w, txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
+            call TENSOR_EIGENVALUES(imax, jmax, kmax, txc(:, 1), txc(:, 7))  ! txc7-txc9
+            call TENSOR_EIGENFRAME(imax, jmax, kmax, txc(:, 1), txc(:, 7))   ! txc1-txc6
 
-            call FI_CURL(imax, jmax, kmax, u, v, w, txc(1, 7), txc(1, 8), txc(1, 9), txc(1, 10))
+            call FI_CURL(imax, jmax, kmax, u, v, w, txc(:, 7), txc(:, 8), txc(:, 9), txc(:, 10))
             q(:, 1) = txc(1:isize_field, 7)
             q(:, 2) = txc(1:isize_field, 8)
             q(:, 3) = txc(1:isize_field, 9)
@@ -351,9 +351,9 @@ program AVERAGES
             fname = 'avgUDer'
             ! write (fname, *) itime; fname = 'avgUDer'//trim(adjustl(fname))
 
-            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, u, txc(1, 1))
-            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, v, txc(1, 2))
-            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, w, txc(1, 3))
+            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, u, txc(:, 1))
+            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, v, txc(:, 2))
+            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, w, txc(:, 3))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 1); vars(ifield)%tag = 'dudx'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 2); vars(ifield)%tag = 'dvdy'
@@ -412,35 +412,35 @@ program AVERAGES
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 1); vars(ifield)%tag = 'Uz'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 2); vars(ifield)%tag = 'Uzz'
-            call OPR_Partial_Z(OPR_P2_P1, imax, jmax, kmax, q(1, 1), txc(1, 2), txc(1, 1))
+            call OPR_Partial_Z(OPR_P2_P1, imax, jmax, kmax, q(:, 1), txc(:, 2), txc(:, 1))
             ifield = ifield + 1; vars(ifield)%field => txc(:, 3); vars(ifield)%tag = 'Vz'
             ifield = ifield + 1; vars(ifield)%field => txc(:, 4); vars(ifield)%tag = 'Vzz'
-            call OPR_Partial_Z(OPR_P2_P1, imax, jmax, kmax, q(1, 2), txc(1, 4), txc(1, 3))
+            call OPR_Partial_Z(OPR_P2_P1, imax, jmax, kmax, q(:, 2), txc(:, 4), txc(:, 3))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 5); vars(ifield)%tag = 'WU)z'
             txc(1:isize_field, 6) = q(1:isize_field, 3)*q(1:isize_field, 1)
-            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, txc(1, 6), txc(1, 5))
+            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, txc(:, 6), txc(:, 5))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 6); vars(ifield)%tag = 'WUz'
             txc(1:isize_field, 6) = q(1:isize_field, 3)*txc(1:isize_field, 1)
             ifield = ifield + 1; vars(ifield)%field => txc(:, 7); vars(ifield)%tag = 'UUx'
-            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(1, 1), txc(1, 7))
+            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(:, 1), txc(:, 7))
             txc(1:isize_field, 7) = q(1:isize_field, 1)*txc(1:isize_field, 7)
             ifield = ifield + 1; vars(ifield)%field => txc(:, 8); vars(ifield)%tag = 'VUy'
-            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(1, 1), txc(1, 8))
+            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(:, 1), txc(:, 8))
             txc(1:isize_field, 8) = q(1:isize_field, 2)*txc(1:isize_field, 8)
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 9); vars(ifield)%tag = 'WV)z'
             txc(1:isize_field, 10) = q(1:isize_field, 2)*q(1:isize_field, 3)
-            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, txc(1, 10), txc(1, 9))
+            call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, txc(:, 10), txc(:, 9))
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 10); vars(ifield)%tag = 'WVz'
             txc(1:isize_field, 10) = q(1:isize_field, 3)*txc(1:isize_field, 3)
             ifield = ifield + 1; vars(ifield)%field => txc(:, 11); vars(ifield)%tag = 'UVx'
-            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(1, 2), txc(1, 11))
+            call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(:, 2), txc(:, 11))
             txc(1:isize_field, 11) = q(1:isize_field, 1)*txc(1:isize_field, 11)
             ifield = ifield + 1; vars(ifield)%field => txc(:, 12); vars(ifield)%tag = 'VVy'
-            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(1, 2), txc(1, 12))
+            call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(:, 2), txc(:, 12))
             txc(1:isize_field, 12) = q(1:isize_field, 3)*txc(1:isize_field, 12)
 
         case ('Vertical fluxes')
@@ -498,7 +498,7 @@ program AVERAGES
             fname = 'avgEps'
             ! write (fname, *) itime; fname = 'avgEps'//trim(adjustl(fname))
 
-            ! call FI_DISSIPATION(i1, imax, jmax, kmax, u, v, w, txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5))
+            ! call FI_DISSIPATION(i1, imax, jmax, kmax, u, v, w, txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5))
             ! txc(1:isize_field, 1) = txc(1:isize_field, 1)*visc
 
             ifield = ifield + 1; vars(ifield)%field => txc(:, 1); vars(ifield)%tag = 'Eps'
@@ -507,8 +507,8 @@ program AVERAGES
             fname = 'avgSiCov'
             ! write (fname, *) itime; fname = 'avgSiCov'//trim(adjustl(fname))
 
-            call FI_Fluctuation_InPlace(imax, jmax, kmax, s(1, 1))
-            call FI_Fluctuation_InPlace(imax, jmax, kmax, s(1, 2))
+            call FI_Fluctuation_InPlace(imax, jmax, kmax, s(:, 1))
+            call FI_Fluctuation_InPlace(imax, jmax, kmax, s(:, 2))
 
             txc(1:isize_field, 1) = s(1:isize_field, 1)*s(1:isize_field, 2)
             txc(1:isize_field, 2) = txc(1:isize_field, 1)*s(1:isize_field, 1)

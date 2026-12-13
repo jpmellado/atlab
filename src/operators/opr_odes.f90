@@ -356,20 +356,20 @@ contains
         ! Solution
         v(:, 1) = (bcs(:, 1) - lambda*u(:, 1))/a(1, 1)
         u(:, nx) = (bcs(:, 2) - v(:, nx) - a(2, 1)*v(:, 1))/a(2, 2)
-        fn(:) = (bcs(:, 2) - du0_n(:) - a(3, 1)*v(:, 1) - a(3, 2)*u(:, nx))/a(3, 3)
+        fn(1:nlines) = (bcs(:, 2) - du0_n(1:nlines) - a(3, 1)*v(:, 1) - a(3, 2)*u(:, nx))/a(3, 3)
 
-        u(:, nx) = u(:, nx) - a(2, 3)*fn(:)
-        v(:, 1) = v(:, 1) - a(1, 2)*u(:, nx) - a(1, 3)*fn(:)
+        u(:, nx) = u(:, nx) - a(2, 3)*fn(1:nlines)
+        v(:, 1) = v(:, 1) - a(1, 2)*u(:, nx) - a(1, 3)*fn(1:nlines)
 
         ! Result
         i = nx
-        v(:, i) = v(:, i) + fn(:)*v1(i) + v(:, 1)*em(i) + lambda*u(:, i)
+        v(:, i) = v(:, i) + fn(1:nlines)*v1(i) + v(:, 1)*em(i) + lambda*u(:, i)
         do i = nx - 1, 2, -1
-            u(:, i) = u(:, i) + fn(:)*u1(i) + v(:, 1)*sp(i) + u(:, nx)*ep(i)
-            v(:, i) = v(:, i) + fn(:)*v1(i) + v(:, 1)*em(i) + lambda*u(:, i)
+            u(:, i) = u(:, i) + fn(1:nlines)*u1(i) + v(:, 1)*sp(i) + u(:, nx)*ep(i)
+            v(:, i) = v(:, i) + fn(1:nlines)*v1(i) + v(:, 1)*em(i) + lambda*u(:, i)
         end do
         i = 1
-        u(:, i) = u(:, i) + fn(:)*u1(i) + v(:, 1)*sp(i) + u(:, nx)*ep(i)
+        u(:, i) = u(:, i) + fn(1:nlines)*u1(i) + v(:, 1)*sp(i) + u(:, nx)*ep(i)
         v(:, i) = v(:, i) + lambda*u(:, i)      ! Final correction to get u' instead of v = u'- lambda u.
 
 #undef fn

@@ -39,8 +39,11 @@ module TimeMarching
     end type
     type(ds_dt) :: ds(3)
 
-    real(wp), allocatable, target :: hq(:, :)       ! Right-hand sides Eulerian fields
-    real(wp), allocatable, target :: hs(:, :)       ! Right-hand sides Eulerian fields
+    real(wp), allocatable, target :: hqMem(:)       ! Right-hand sides Eulerian fields
+    real(wp), allocatable, target :: hsMem(:)       ! Right-hand sides Eulerian fields
+
+    real(wp), pointer :: hq(:, :) => null()
+    real(wp), pointer :: hs(:, :) => null()
     real(wp), pointer :: pxy_hq(:, :, :) => null()
     real(wp), pointer :: pxy_hs(:, :, :) => null()
 
@@ -126,11 +129,14 @@ contains
 
         ! ###################################################################
         ! Memory management
-        call TLab_Allocate_Real(__FILE__, hq, [isize_field, inb_flow], 'flow-rhs')
-        call TLab_Allocate_Real(__FILE__, hs, [isize_field, inb_scal], 'scal-rhs')
+        call TLab_Allocate_Real(__FILE__, hqMem, [isize_field*inb_flow], 'flow-rhs')
+        call TLab_Allocate_Real(__FILE__, hsMem, [isize_field*inb_scal], 'scal-rhs')
 
-        pxy_hq(1:imax*jmax, 1:kmax, 1:inb_flow) => hq(1:imax*jmax*kmax*inb_flow, 1)
-        pxy_hs(1:imax*jmax, 1:kmax, 1:inb_scal) => hs(1:imax*jmax*kmax*inb_scal, 1)
+        hq(1:imax*jmax*kmax, 1:inb_flow) => hqMem
+        hs(1:imax*jmax*kmax, 1:inb_scal) => hsMem
+
+        pxy_hq(1:imax*jmax, 1:kmax, 1:inb_flow) => hqMem
+        pxy_hs(1:imax*jmax, 1:kmax, 1:inb_scal) => hsMem
 
         ! ###################################################################
         ! maximum diffusivities for TMarch_Compute_Step
@@ -251,7 +257,7 @@ contains
             end select
 
             ! Implicit part
-            call TLab_Sources_Scal_Implicit(TMarchScheme%coef_t(TMarchScheme%substep)*dtime, s, txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4))
+            call TLab_Sources_Scal_Implicit(TMarchScheme%coef_t(TMarchScheme%substep)*dtime, s, txc(:, 1), txc(:, 2))
             ! Update of boundary condition still missing
 
             ! Limiters

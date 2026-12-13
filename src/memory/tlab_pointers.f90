@@ -45,12 +45,6 @@ module TLab_Pointers_3D
     real(wp), pointer :: v(:, :, :) => null()
     real(wp), pointer :: w(:, :, :) => null()
 
-    real(wp), pointer :: p_q(:, :, :, :) => null()
-    real(wp), pointer :: p_s(:, :, :, :) => null()
-    real(wp), pointer :: p_wrk1d(:, :) => null()
-    real(wp), pointer :: p_wrk2d(:, :, :) => null()
-    real(wp), pointer :: p_wrk3d(:, :, :) => null()
-
     real(wp), pointer :: tmp1(:, :, :) => null()
     real(wp), pointer :: tmp2(:, :, :) => null()
     real(wp), pointer :: tmp3(:, :, :) => null()
@@ -60,6 +54,10 @@ module TLab_Pointers_3D
     real(wp), pointer :: tmp7(:, :, :) => null()
     real(wp), pointer :: tmp8(:, :, :) => null()
     real(wp), pointer :: tmp9(:, :, :) => null()
+
+    real(wp), pointer :: p_wrk1d(:, :) => null()
+    real(wp), pointer :: p_wrk2d(:, :, :) => null()
+    real(wp), pointer :: p_wrk3d(:, :, :) => null()
 
 end module TLab_Pointers_3D
 

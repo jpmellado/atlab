@@ -3,13 +3,21 @@ module TLab_Arrays
     implicit none
     save
 
-    real(wp), allocatable :: q(:, :)        ! Eulerian fields, flow vartiables
-    real(wp), allocatable :: s(:, :)        ! Eulerian fields, scalar variables
-    real(wp), allocatable :: txc(:, :)      ! Temporary space for Eulerian fields
-    real(wp), allocatable :: wrk1d(:, :)    ! Work arrays (scratch space)
-    real(wp), allocatable :: wrk2d(:, :)    ! Work arrays (scratch space)
-    real(wp), allocatable :: wrk3d(:)       ! Work arrays (scratch space)
+    ! Eulerian fields
+    real(wp), allocatable, target :: qMem(:)        ! flow variables
+    real(wp), allocatable, target :: sMem(:)        ! scalar variables
+    real(wp), allocatable, target :: tMem(:)        ! temporary variables
 
-    target q, s, txc, wrk1d, wrk2d, wrk3d
+    ! work/scratch space
+    real(wp), allocatable, target :: w1Mem(:)       ! 1d work/scratch space
+    real(wp), allocatable, target :: w2Mem(:)       ! 2d work/scratch space
+    real(wp), allocatable, target :: wrk3d(:)       ! 3d work/scratch space
+
+    real(wp), pointer :: q(:, :) => null()
+    real(wp), pointer :: s(:, :) => null()
+    real(wp), pointer :: txc(:, :) => null()
+
+    real(wp), pointer :: wrk1d(:, :) => null()
+    real(wp), pointer :: wrk2d(:, :) => null()
 
 end module TLab_Arrays

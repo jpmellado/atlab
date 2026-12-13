@@ -158,7 +158,7 @@ contains
         use TLab_Grid, only: xSubgrid, ySubgrid
         use NavierStokes, only: nse_eqns, DNS_EQNS_ANELASTIC
         use Thermo_Anelastic, only: ribackground, Thermo_Anelastic_Weight_InPlace
-        real(wp), dimension(imax, jmax, kmax), intent(out) :: u, v, w
+        real(wp), intent(out) :: u(imax, jmax, kmax), v(imax, jmax, kmax), w(imax, jmax, kmax)
 
         ! -------------------------------------------------------------------
         real(wp) factorx, factory

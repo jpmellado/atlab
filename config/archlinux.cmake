@@ -5,13 +5,14 @@ message( STATUS "Build Type: " ${BUILD_TYPE} )
 
 set(USER_Fortran_FLAGS "-fconvert=little-endian -cpp -ffree-form -ffree-line-length-none -fno-automatic -fallow-argument-mismatch")
 set(USER_Fortran_FLAGS_RELEASE "-O3 -ffpe-summary=none -ffast-math -mtune=native -march=native") # -fopt-info-vec-optimized")
-set(USER_Fortran_FLAGS_DEBUG "-O0 -ggdb -Wall -fbacktrace -ffpe-trap=invalid,zero,overflow") # ,underflow,precision,denormal")
+set(USER_Fortran_FLAGS_DEBUG "-O0 -fcheck=bounds -ggdb -Wall -fbacktrace -ffpe-trap=invalid,zero,overflow") # ,underflow,precision,denormal")
 
 set(CMAKE_Fortran_COMPILER gfortran)
 
 if (BUILD_TYPE STREQUAL "PARALLEL" )    # compiler for parallel build
     set(PARALLEL MPI_ONLY)
     add_definitions(-DUSE_MPI)
+    # set(USER_Fortran_FLAGS_DEBUG "-pg ${USER_Fortran_FLAGS_DEBUG}")
     # set(CMAKE_BUILD_TYPE DEBUG)
     
 else()                                  # compiler for serial build

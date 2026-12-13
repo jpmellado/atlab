@@ -23,7 +23,6 @@ module TLab_Memory
     !                                                             default value can be changed in tools as necessary.
     integer(wi), public :: isize_wrk3d = 0                      ! 3D scratch array (only 1)
     integer(wi), public :: isize_txc_field = 0, inb_txc         ! 3D arrays for intermediate calculations
-    ! integer(wi), public :: isize_txc_dimz                       ! partition for MPI data transposition
 
     character*128 :: str, line
     integer :: ierr
@@ -74,7 +73,12 @@ contains
         maxSize = int(imax + 2, i8)
         maxSize = maxSize*int(jmax, i8)
         maxSize = maxSize*int(kmax, i8)
+        if (maxSize > int(huge(imax), i8)) then
+            call TLab_Error(C_FILE_LOC//'. Integer model of 4 bytes is not big enough.')
+            call TLab_Stop(DNS_ERROR_UNDEVELOP)
+        end if
 
+        maxSize = maxSize*int(max(max(inb_flow_array, inb_scal_array), inb_txc), i8)
         if (maxSize > int(huge(imax), i8)) then
             call TLab_Error(C_FILE_LOC//'. Integer model of 4 bytes is not big enough.')
             call TLab_Stop(DNS_ERROR_UNDEVELOP)
@@ -94,19 +98,12 @@ contains
         isize_wrk3d = max(isize_wrk3d, isize_txc_field)
 
         ! ###################################################################
-        ! loop counters over the whole domain are integer*4
-        if (isize_txc_field > huge(imax)) then
-            call TLab_Error(C_FILE_LOC//'. Integer model of 4 bytes is not big enough.')
-            call TLab_Stop(DNS_ERROR_UNDEVELOP)
-        end if
+        call TLab_Allocate_Real(C_FILE_LOC, qMem, [isize_field*inb_flow_array], 'flow')
+        call TLab_Allocate_Real(C_FILE_LOC, sMem, [isize_field*inb_scal_array], 'scal')
+        call TLab_Allocate_Real(C_FILE_LOC, tMem, [isize_txc_field*inb_txc], 'txc')
 
-        ! ###################################################################
-        call TLab_Allocate_Real(C_FILE_LOC, q, [isize_field, inb_flow_array], 'flow')
-        call TLab_Allocate_Real(C_FILE_LOC, s, [isize_field, inb_scal_array], 'scal')
-
-        call TLab_Allocate_Real(C_FILE_LOC, txc, [isize_txc_field, inb_txc], 'txc')
-        call TLab_Allocate_Real(C_FILE_LOC, wrk1d, [isize_wrk1d, inb_wrk1d], 'wrk1d')
-        call TLab_Allocate_Real(C_FILE_LOC, wrk2d, [isize_wrk2d, inb_wrk2d], 'wrk2d')
+        call TLab_Allocate_Real(C_FILE_LOC, w1Mem, [isize_wrk1d*inb_wrk1d], 'wrk1d')
+        call TLab_Allocate_Real(C_FILE_LOC, w2Mem, [isize_wrk2d*inb_wrk2d], 'wrk2d')
         call TLab_Allocate_Real(C_FILE_LOC, wrk3d, [isize_wrk3d], 'wrk3d')
 
         call TLab_Set_Pointers()
@@ -131,6 +128,13 @@ contains
         use TLab_Pointers
 
         integer(wi) idummy(2)
+
+        if (allocated(qMem)) q(1:isize_field, 1:inb_flow_array) => qMem
+        if (allocated(sMem)) s(1:isize_field, 1:inb_scal_array) => sMem
+        if (allocated(tMem)) txc(1:isize_txc_field, 1:inb_txc) => tMem
+
+        if (allocated(w1Mem)) wrk1d(1:isize_wrk1d, 1:inb_wrk1d) => w1Mem
+        if (allocated(w2Mem)) wrk2d(1:isize_wrk2d, 1:inb_wrk2d) => w2Mem
 
         idummy = shape(q)
         if (idummy(2) >= 1) u(1:isize_field) => q(1:isize_field, 1)
@@ -164,12 +168,6 @@ contains
         if (idummy(2) >= 2) v(1:imax, 1:jmax, 1:kmax) => q(1:isize_field, 2)
         if (idummy(2) >= 3) w(1:imax, 1:jmax, 1:kmax) => q(1:isize_field, 3)
 
-        if (allocated(q)) p_q(1:imax, 1:jmax, 1:kmax, 1:inb_flow_array) => q(1:isize_field*inb_flow_array, 1)
-        if (allocated(s)) p_s(1:imax, 1:jmax, 1:kmax, 1:inb_scal_array) => s(1:isize_field*inb_scal_array, 1)
-        if (allocated(wrk3d)) p_wrk3d(1:imax, 1:jmax, 1:kmax) => wrk3d(1:isize_field)
-        if (allocated(wrk2d)) p_wrk2d(1:imax, 1:jmax, 1:inb_wrk2d) => wrk2d(1:imax*jmax*inb_wrk2d, 1)    ! this is the most common wrk2d dimensions
-        if (allocated(wrk1d)) p_wrk1d(1:kmax, 1:inb_wrk1d) => wrk1d(1:kmax*inb_wrk1d, 1)                 ! this is the most common wrk1d dimensions
-
         idummy = shape(txc)
         if (idummy(2) >= 1) tmp1(1:imax, 1:jmax, 1:kmax) => txc(1:isize_field, 1)
         if (idummy(2) >= 2) tmp2(1:imax, 1:jmax, 1:kmax) => txc(1:isize_field, 2)
@@ -181,6 +179,10 @@ contains
         if (idummy(2) >= 8) tmp8(1:imax, 1:jmax, 1:kmax) => txc(1:isize_field, 8)
         if (idummy(2) >= 9) tmp9(1:imax, 1:jmax, 1:kmax) => txc(1:isize_field, 9)
 
+        if (allocated(wrk3d)) p_wrk3d(1:imax, 1:jmax, 1:kmax) => wrk3d(1:isize_field)
+        if (allocated(w2Mem)) p_wrk2d(1:imax, 1:jmax, 1:inb_wrk2d) => w2Mem     ! this is the most common wrk2d dimensions
+        if (allocated(w1Mem)) p_wrk1d(1:kmax, 1:inb_wrk1d) => w1Mem             ! this is the most common wrk1d dimensions
+
         return
     end subroutine TLab_Set_Pointers_3D
 
@@ -190,16 +192,16 @@ contains
         use TLab_Arrays
         use TLab_Pointers_2D
 
-        if (allocated(q)) pxy_q(1:imax*jmax, 1:kmax, 1:inb_flow_array) => q(1:isize_field*inb_flow_array, 1)
-        if (allocated(s)) pxy_s(1:imax*jmax, 1:kmax, 1:inb_scal_array) => s(1:isize_field*inb_scal_array, 1)
+        if (allocated(qMem)) pxy_q(1:imax*jmax, 1:kmax, 1:inb_flow_array) => qMem
+        if (allocated(sMem)) pxy_s(1:imax*jmax, 1:kmax, 1:inb_scal_array) => sMem
 
         if (allocated(wrk3d)) pxy_wrk3d(1:imax*jmax, 1:kmax) => wrk3d(1:isize_field)
         if (allocated(wrk3d)) pxz_wrk3d(1:imax*kmax, 1:jmax) => wrk3d(1:isize_field)
         if (allocated(wrk3d)) pyz_wrk3d(1:jmax*kmax, 1:imax) => wrk3d(1:isize_field)
 
-        if (allocated(wrk2d)) pxy_wrk2d(1:imax*jmax, 1:inb_wrk2d) => wrk2d(1:imax*jmax*inb_wrk2d, 1)
-        if (allocated(wrk2d)) pxz_wrk2d(1:imax*kmax, 1:inb_wrk2d) => wrk2d(1:imax*kmax*inb_wrk2d, 1)
-        if (allocated(wrk2d)) pyz_wrk2d(1:jmax*kmax, 1:inb_wrk2d) => wrk2d(1:jmax*kmax*inb_wrk2d, 1)
+        if (allocated(w2Mem)) pxy_wrk2d(1:imax*jmax, 1:inb_wrk2d) => w2Mem
+        if (allocated(w2Mem)) pxz_wrk2d(1:imax*kmax, 1:inb_wrk2d) => w2Mem
+        if (allocated(w2Mem)) pyz_wrk2d(1:jmax*kmax, 1:inb_wrk2d) => w2Mem
 
         return
     end subroutine TLab_Set_Pointers_2D

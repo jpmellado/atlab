@@ -250,9 +250,9 @@ program VISUALS
                     write (str, *) is; str = 'Scalar'//trim(adjustl(str))
 
                     plot_file = trim(adjustl(str))//'GradientVector'
-                    call OPR_Partial_X(OPR_P1, imax, jmax, kmax, s(1, is), txc(1, 1))
-                    call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, s(1, is), txc(1, 2))
-                    call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, s(1, is), txc(1, 3))
+                    call OPR_Partial_X(OPR_P1, imax, jmax, kmax, s(:, is), txc(:, 1))
+                    call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, s(:, is), txc(:, 2))
+                    call OPR_Partial_Z(OPR_P1, imax, jmax, kmax, s(:, is), txc(:, 3))
                     call Write_Visuals(plot_file, txc(:, 1:3))
                 end do
 
@@ -261,7 +261,7 @@ program VISUALS
                     write (str, *) is; str = 'Scalar'//trim(adjustl(str))
 
                     plot_file = 'Log'//trim(adjustl(str))//'Gradient'
-                    call FI_GRAD_MAGNITUDE(imax, jmax, kmax, s(1, is), txc(1, 1), txc(1, 2))
+                    call FI_GRAD_MAGNITUDE(imax, jmax, kmax, s(:, is), txc(:, 1), txc(:, 2))
                     txc(1:isize_field, 1) = log10(txc(1:isize_field, 1) + small_wp)
                     call Write_Visuals(plot_file, txc(:, 1:1))
 
@@ -280,7 +280,7 @@ program VISUALS
                 end do
 
             case ('VorticityVector')
-                call FI_CURL(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4))
+                call FI_CURL(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4))
                 call Write_Visuals('Vorticity', txc(:, 1:3))
 
             case ('Enstrophy W_iW_i (Log)')
@@ -298,12 +298,12 @@ program VISUALS
                 end do
 
             case ('StrainTensor')
-                call FI_STRAIN_TENSOR(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
+                call FI_STRAIN_TENSOR(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
                 call Write_Visuals(plot_file, txc(:, 1:6))
 
             case ('Strain 2S_ijS_ij (Log)')
                 plot_file = 'LogStrain'
-                call FI_STRAIN(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3))
+                call FI_STRAIN(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3))
                 txc(1:isize_field, 1) = 2.0_wp*txc(1:isize_field, 1)
                 txc(1:isize_field, 1) = log10(txc(1:isize_field, 1) + small_wp)
                 call Write_Visuals(plot_file, txc(:, 1:1))
@@ -317,21 +317,21 @@ program VISUALS
 
             case ('VelocityGradientInvariants')
                 plot_file = 'InvariantP'
-                call FI_INVARIANT_P(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2))
+                call FI_INVARIANT_P(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2))
                 call Write_Visuals(plot_file, txc(:, 1:1))
 
                 plot_file = 'InvariantQ'
-                call FI_INVARIANT_Q(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), txc(1, 2), txc(1, 3), txc(1, 4))
+                call FI_INVARIANT_Q(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), txc(:, 2), txc(:, 3), txc(:, 4))
                 call Write_Visuals(plot_file, txc(:, 1:1))
 
                 plot_file = 'InvariantR'
-                call FI_INVARIANT_R(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), &
-                                    txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5), txc(1, 6))
+                call FI_INVARIANT_R(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), &
+                                    txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5), txc(:, 6))
                 call Write_Visuals(plot_file, txc(:, 1:1))
 
             case ('HorizontalDivergence')
-                call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(1, 1), txc(1, 1))
-                call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(1, 2), txc(1, 2))
+                call OPR_Partial_X(OPR_P1, imax, jmax, kmax, q(:, 1), txc(:, 1))
+                call OPR_Partial_Y(OPR_P1, imax, jmax, kmax, q(:, 2), txc(:, 2))
                 txc(1:isize_field, 1) = txc(1:isize_field, 1) + txc(1:isize_field, 2)
                 call Write_Visuals(plot_file, txc(:, 1:1))
 
@@ -353,8 +353,8 @@ program VISUALS
                 call Write_Visuals(plot_file, txc(:, 1:6))
 
                 ! plot_file = 'LogDissipation'//time_str(1:MaskSize)
-                ! call FI_DISSIPATION(imax, jmax, kmax, q(1, 1), q(1, 2), q(1, 3), txc(1, 1), &
-                !                     txc(1, 2), txc(1, 3), txc(1, 4), txc(1, 5))
+                ! call FI_DISSIPATION(imax, jmax, kmax, q(:, 1), q(:, 2), q(:, 3), txc(:, 1), &
+                !                     txc(:, 2), txc(:, 3), txc(:, 4), txc(:, 5))
                 ! txc(1:isize_field, 1) = txc(1:isize_field, 1)*visc
                 ! txc(1:isize_field, 1) = log10(txc(1:isize_field, 1) + small_wp)
                 ! call Write_Visuals(plot_file, txc(:,1:1))

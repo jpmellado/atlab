@@ -101,14 +101,14 @@ contains
             ! -----------------------------------------------------------------------
             ! Subsidence
             ! Implemented directly in burgers
-
-            ! In case of a gravity wave forcing, force the buoyancy to satisfy the polarization condition
-            ! If forcing is not of type WAVEMAKER, then the call does nothing
-            if (forcingProps%active(3)) then
-                call GravityWave_Polarization(forcingProps, imax, jmax, kmax, is, time, s(:, is), tmp1)
-                hs(:, is) = hs(:, is) + tmp1(:)
-            end if
         end do
+
+        ! In case of a gravity wave forcing, force the buoyancy to satisfy the polarization condition
+        ! If forcing is not of type WAVEMAKER or WAVEMAKERTANH, then the call does nothing
+        if (forcingProps%active(3)) then
+            ! Use is=1 for the buoyancy
+            call GravityWave_Polarization(forcingProps, imax, jmax, kmax, 1, time, s(:, 1), hs(:, 1), tmp1)
+        end if
 
         return
     end subroutine TLab_Sources_Scal

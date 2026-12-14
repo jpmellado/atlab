@@ -7,6 +7,7 @@ module SpecialForcing
     use TLab_Memory, only: TLab_Allocate_Real
     use TLab_Grid, only: x, y, z
     use Tlab_Background, only: qbg, sbg
+    use TLab_Arrays, only: wrk1d
     use Profiles, only: Profiles_Calculate
     implicit none
     private
@@ -244,7 +245,10 @@ contains
         real(wp), intent(inout) :: tmp(nx, ny, nz)
 
         ! -----------------------------------------------------------------------
-        integer(wi) iwave, i, k
+        integer(wi) :: iwave, i, j, k
+        real(wp) :: acc, bg, B
+
+#define wave_sum(i) wrk1d(i,1)
 
         !########################################################################
         select case (locProps%type)
@@ -266,30 +270,52 @@ contains
         case (TYPE_WAVEMAKER)
             do k = 1, nz
                 do i = 1, nx
+                    acc = 0.0_wp
                     do iwave = 1, nwaves
-                        tmp(i, 1:ny, k) = amplitude(iq, iwave)
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                        acc = acc & ! Accumulate the waves
+                            + amplitude(iq, iwave) &
+                            * sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                    end do
+                    wave_sum(i) = acc
+                end do
+                ! Write the wave signal plus background to the reference field in tmp
+                bg = Profiles_Calculate(qbg(iq), z%nodes(k))
+                do j = 1, ny
+                    do i = 1, nx
+                        tmp(i,j,k) = wave_sum(i) + bg
                     end do
                 end do
-                tmp(1:nx, 1:ny, k) = Profiles_Calculate(qbg(iq), z%nodes(k)) + tmp(1:nx, 1:ny, k)
             end do
             tmp = (tmp - q)*tmp_envelope*locProps%parameters(1)
             tmp = tmp*ft(time)
 
         case (TYPE_WAVEMAKERTANH)
             do k = 1, nz
+                B = fz(z%nodes(k), envelope(3), envelope(4))
+                ! Compute the accumulated wave signal
                 do i = 1, nx
+                    acc = 0.0_wp
                     do iwave = 1, nwaves
-                        tmp(i, 1:ny, k) = fz(z%nodes(k), envelope(3), envelope(4)) ! Relaxing signal to the background near the boundary
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*amplitude(iq, iwave)
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                        acc = acc & ! Accumulate the waves
+                            +  B & ! Relaxing signal to the background near the boundary
+                            * amplitude(iq, iwave) &
+                            * sin(tmp_phase(i, k, iwave) - frequency(iwave)*time)
+                    end do
+                    wave_sum(i) = acc
+                end do
+                ! Write the wave signal plus background to the reference field in tmp
+                bg = Profiles_Calculate(qbg(iq), z%nodes(k))
+                do j = 1, ny
+                    do i = 1, nx
+                        tmp(i,j,k) = wave_sum(i) + bg
                     end do
                 end do
-                tmp(1:nx, 1:ny, k) = Profiles_Calculate(qbg(iq), z%nodes(k)) + tmp(1:nx, 1:ny, k)
             end do
             tmp = (tmp - q)*tmp_envelope*locProps%parameters(1)
             tmp = tmp*ft(time)
         end select
+
+#undef wave_sum
 
         return
     end subroutine SpecialForcing_Source
@@ -297,7 +323,7 @@ contains
 
     ! Perhaps one could avoid this routine by giving tmp_phase a shift in source above?
     ! tmp_phase(b) = tmp_phase(w) + pi/2
-    subroutine GravityWave_Polarization(locProps, nx, ny, nz, is, time, s, tmp)
+    subroutine GravityWave_Polarization(locProps, nx, ny, nz, is, time, s, hs, tmp)
         ! Buoyancy part of a GW is phase shifted by pi/2 compared to the 
         ! velocity components. We impose a wave with u=Usin(phase), w=Wsin(phase), 
         ! where U=Asin(Theta) and W=-Acos(Theta) (incompressibility).
@@ -309,39 +335,67 @@ contains
         integer(wi), intent(in) :: nx, ny, nz, is
         real(wp), intent(in) :: time
         real(wp), intent(in) :: s(nx, ny, nz)
-        real(wp), intent(inout) :: tmp(nx, ny, nz)
-        integer(wi) iwave, i, k
+        real(wp), intent(inout) :: tmp(nx, ny, nz), hs(nx, ny, nz)
+        integer(wi) :: iwave, i, j, k
+        real(wp) :: acc, bg, B
+
+#define wave_sum(i) wrk1d(i,1)
 
         select case (forcingProps%type)
         case (TYPE_WAVEMAKER)
             do k = 1, nz
                 do i = 1, nx
+                    acc = 0.0_wp
                     do iwave = 1, nwaves
-                        tmp(i, 1:ny, k) = amplitude(3+is, iwave)
-                        tmp(i, 1:ny, k) = -tmp(i, 1:ny, k)*cos(tmp_phase(i, k, iwave) - frequency(iwave)*time)      ! Wave signal
+                        acc = acc &
+                            + amplitude(3+is, iwave) & 
+                            * (-cos(tmp_phase(i, k, iwave) - frequency(iwave)*time))
+                    end do
+                    wave_sum(i) = acc
+                end do
+                ! Write the wave signal plus background to the reference field in tmp
+                bg = Profiles_Calculate(sbg(is), z%nodes(k))
+                do j = 1, ny
+                    do i = 1, nx
+                        tmp(i,j,k) = wave_sum(i) + bg
                     end do
                 end do
-                tmp(1:nx, 1:ny, k) = Profiles_Calculate(sbg(is), z%nodes(k)) + tmp(1:nx, 1:ny, k)                 ! Add Background
             end do
             tmp = (tmp - s)*tmp_envelope*locProps%parameters(1)
             tmp = tmp*ft(time)
 
+            ! Add the wave maker to the rhs of the buoyancy eq.
+            hs = hs + tmp
+
         case (TYPE_WAVEMAKERTANH)
             do k = 1, nz
+                B = fz(z%nodes(k), envelope(3), envelope(4))
                 do i = 1, nx
+                    acc = 0.0_wp
                     do iwave = 1, nwaves
-                        tmp(i, 1:ny, k) = fz(z%nodes(k), envelope(3), envelope(4))  ! Relaxing signal to the background near the boundary
-                        tmp(i, 1:ny, k) = tmp(i, 1:ny, k)*amplitude(3+is, iwave)
-                        tmp(i, 1:ny, k) = -tmp(i, 1:ny, k)*cos(tmp_phase(i, k, iwave) - frequency(iwave)*time)      ! Wave signal
+                        acc = acc + B*amplitude(3+is, iwave) & 
+                            * (-cos(tmp_phase(i, k, iwave) - frequency(iwave)*time))
+                    end do
+                    wave_sum(i) = acc
+                end do
+                ! Write the wave signal plus background to the reference field in tmp
+                bg = Profiles_Calculate(sbg(is), z%nodes(k))
+                do j = 1, ny
+                    do i = 1, nx
+                        tmp(i,j,k) = wave_sum(i) + bg
                     end do
                 end do
-                tmp(1:nx, 1:ny, k) = Profiles_Calculate(sbg(is), z%nodes(k)) + tmp(1:nx, 1:ny, k)                 ! Add Background
             end do
             tmp = (tmp - s)*tmp_envelope*locProps%parameters(1)
             tmp = tmp*ft(time)
+
+            ! Add the wave maker to the rhs of the buoyancy eq.
+            hs = hs + tmp
             
         end select
- 
+
+#undef wave_sum
+
         return
     end subroutine
     

@@ -15,6 +15,8 @@ module IO_Fields
     use TLab_Constants, only: MAX_PARS, MAX_VARS
     use TLab_WorkFlow, only: TLab_Stop, TLab_Write_ASCII, TLab_Warning, TLab_Log, TLab_Error
     use TLab_Arrays, only: wrk3d
+    use TLab_Pointers_3D, only: pointers3d_dt
+    use IO_Fields_NetCDF
     use, intrinsic :: iso_c_binding, only: c_f_pointer, c_loc
 #ifdef USE_MPI
     use mpi_f08
@@ -56,6 +58,8 @@ module IO_Fields
         real(wp) params(MAX_PARS)
     end type
     type(io_header) :: io_header_q(1), io_header_s(MAX_VARS)
+
+    type(pointers3d_dt), allocatable :: vars(:)
 
     type :: io_subarray_dt                          ! subarray types
         ! sequence
@@ -240,7 +244,7 @@ contains
         case (IO_NOFILE)         ! Do nothing
             a(:, 1:nfield) = 0.0_wp
 
-        case (IO_NETCDF)         ! To be implemented
+            ! case (IO_NETCDF)         ! To be implemented
 
         case DEFAULT              ! One file with header per field
 #ifdef USE_MPI
@@ -379,6 +383,7 @@ contains
     !########################################################################
     !########################################################################
     subroutine IO_Write_Fields(fname, nx, ny, nz, nt, nfield, a, locHeader)
+        use TLab_Grid
         character(len=*), intent(in) :: fname
         integer, intent(in) :: nfield
         integer(wi), intent(in) :: nx, ny, nz, nt
@@ -386,6 +391,7 @@ contains
         type(io_header), intent(in), optional :: locHeader(:)
 
         ! -------------------------------------------------------------------
+        target a
         integer(wi) header_offset
         integer ifield, ih
 
@@ -403,7 +409,20 @@ contains
 
         case (IO_NOFILE)         ! Do nothing
 
-        case (IO_NETCDF)         ! To be implemented
+        case (IO_NETCDF)
+            if (allocated(vars)) deallocate (vars)
+            allocate (vars(nfield))
+            do ifield = 1, nfield
+                vars(ifield)%field(1:nx, 1:ny, 1:nz) => a(1:nx*ny*nz, ifield)
+                write (name, '(I2)') ifield
+                vars(ifield)%tag = 'var.'//trim(adjustl(name))
+            end do
+            call IO_WRITE_NETCDF(trim(adjustl(fname)), &
+                                 itime=nt, rtime=locHeader(1)%params(1), &
+                                 x=x%nodes(1:nx), &
+                                 y=y%nodes(1:ny), &
+                                 z=z%nodes(1:nz), &
+                                 vars=vars)
 
         case DEFAULT              ! One file with header per field
 #ifdef USE_MPI

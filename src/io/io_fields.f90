@@ -226,6 +226,7 @@ contains
         real(wp), intent(inout) :: params(:)
 
         ! -------------------------------------------------------------------
+        target a
         integer(wi) header_offset, isize
         integer ifield, iz
 
@@ -244,7 +245,21 @@ contains
         case (IO_NOFILE)         ! Do nothing
             a(:, 1:nfield) = 0.0_wp
 
-            ! case (IO_NETCDF)         ! To be implemented
+        case (IO_NETCDF)
+            if (allocated(vars)) deallocate (vars)
+            allocate (vars(nfield))
+            do ifield = 1, nfield
+                vars(ifield)%field(1:nx, 1:ny, 1:nz) => a(1:nx*ny*nz, ifield)
+                write (name, '(I2)') ifield
+                vars(ifield)%tag = 'var.'//trim(adjustl(name))
+            end do
+            call IO_Read_NETCDF(trim(adjustl(fname)), &
+                                !  itime=nt,
+                                rtime=params(1), &
+                                !  x=x%nodes(1:nx), &
+                                !  y=y%nodes(1:ny), &
+                                !  z=z%nodes(1:nz), &
+                                vars=vars)
 
         case DEFAULT              ! One file with header per field
 #ifdef USE_MPI

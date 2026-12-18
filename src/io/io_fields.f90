@@ -227,6 +227,7 @@ contains
 
         ! -------------------------------------------------------------------
         target a
+        real(wp) time_loc
         integer(wi) header_offset, isize
         integer ifield, iz
 
@@ -248,18 +249,23 @@ contains
         case (IO_NETCDF)
             if (allocated(vars)) deallocate (vars)
             allocate (vars(nfield))
+            iz = 0
             do ifield = 1, nfield
-                vars(ifield)%field(1:nx, 1:ny, 1:nz) => a(1:nx*ny*nz, ifield)
-                write (name, '(I2)') ifield
-                vars(ifield)%tag = 'var.'//trim(adjustl(name))
+                if (iread == 0 .or. iread == ifield) then
+                    iz = iz + 1
+                    write (name, '(I2)') ifield
+                    vars(iz)%tag = 'var.'//trim(adjustl(name))
+                    vars(iz)%field(1:nx, 1:ny, 1:nz) => a(1:nx*ny*nz, iz)
+                end if
             end do
             call IO_Read_NETCDF(trim(adjustl(fname)), &
                                 !  itime=nt,
-                                rtime=params(1), &
+                                rtime=time_loc, &
                                 !  x=x%nodes(1:nx), &
                                 !  y=y%nodes(1:ny), &
                                 !  z=z%nodes(1:nz), &
-                                vars=vars)
+                                vars=vars(1:iz))
+            if (size(params) > 0) params(1) = time_loc
 
         case DEFAULT              ! One file with header per field
 #ifdef USE_MPI
